@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Finalizar Pedido - TascaEats</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div style="margin-bottom: 20px;">
+        <a href="javascript:history.back()" style="margin-right: 15px;">Voltar Atrás</a>
+        <a href="/web/cart">Voltar ao Carrinho</a>
+        <h1>Finalizar Pedido</h1>
+    </div>
+
+    <div th:if="${error}" class="error" style="color: red; margin-bottom: 15px;" th:text="${error}"></div>
+    <div th:if="${success}" class="message" style="color: green; margin-bottom: 15px;" th:text="${success}"></div>
+
+    <form th:action="@{/web/order/create}" method="post">
+        <h2>Dados de Entrega</h2>
+        
+        <input type="hidden" name="mode" th:value="${mode}" />
+
+        <!-- Seleção de Morada Guardada -->
+        <div th:if="${mode == 'list'}">
+            <h3>Selecione uma morada existente:</h3>
+            <div th:each="addr, iterStat : ${userAddresses}" style="margin-bottom: 10px;">
+                <input type="radio" 
+                       th:id="'addr_' + ${iterStat.index}" 
+                       name="addressIndex" 
+                       th:value="${iterStat.index}"
+                       th:checked="${iterStat.index == 0}" />
+                <label th:for="'addr_' + ${iterStat.index}" 
+                       th:text="${addr.street + ', ' + addr.city}"></label>
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <a th:href="@{/web/order/create(mode='new')}">Adicionar Nova Morada</a>
+            </div>
+        </div>
+
+        <!-- Introdução de Nova Morada -->
+        <div th:if="${mode == 'new'}">
+            <h3>Introduza a nova morada:</h3>
+            
+            <div style="margin-bottom: 10px;">
+                <label for="street">Rua:</label><br />
+                <input type="text" id="street" name="street" />
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label for="city">Cidade:</label><br />
+                <input type="text" id="city" name="city" />
+            </div>
+            
+            <div th:if="${userAddresses != null and !userAddresses.isEmpty()}" style="margin-top: 15px;">
+                <a th:href="@{/web/order/create(mode='list')}">Voltar às moradas guardadas</a>
+            </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button type="submit" style="padding: 10px 20px; cursor: pointer;"> Confirmar Pedido </button>
+        </div>
+    </form>
+</body>
+</html>

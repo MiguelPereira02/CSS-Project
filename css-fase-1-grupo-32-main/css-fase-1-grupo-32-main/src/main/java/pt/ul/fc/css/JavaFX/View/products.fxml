@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="pt.ul.fc.css.JavaFX.Java.Controller.ProductsController" spacing="10" prefWidth="1000" prefHeight="700">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20" />
+    </padding>
+    <children>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <children>
+                <Label text="Gestão do Menu" style="-fx-font-size: 20px; -fx-font-weight: bold;" />
+                <Label fx:id="lbMenuId" style="-fx-font-size: 16px; -fx-text-fill: #666;" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button text="Voltar" onAction="#back" />
+            </children>
+        </HBox>
+        
+        <TableView fx:id="productsTable" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colId" text="ID" prefWidth="50" />
+                <TableColumn fx:id="colName" text="Nome" prefWidth="200" />
+                <TableColumn fx:id="colPrice" text="Preço" prefWidth="100" />
+                <TableColumn fx:id="colCategory" text="Categoria" prefWidth="150" />
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+            </columnResizePolicy>
+        </TableView>
+        
+        <Label fx:id="errorLabel" text="" style="-fx-text-fill: red;" wrapText="true" />
+        
+        <HBox spacing="10" alignment="CENTER">
+            <children>
+                <Button text="Atualizar Lista" fx:id="btnRefresh" onAction="#refresh" />
+                <Separator orientation="VERTICAL" />
+                <Button text="Criar e Adicionar Novo Produto" fx:id="btnCreateAndAdd" onAction="#createAndAddProduct" style="-fx-base: #4CAF50; -fx-text-fill: white;" />
+                <Button text="Adicionar Produto Existente (por ID)" fx:id="btnAddById" onAction="#addProductById" />
+                <Separator orientation="VERTICAL" />
+                <Button text="Remover do Menu" fx:id="btnRemoveFromMenu" onAction="#removeProduct" />
+                <Button text="Editar Produto" fx:id="btnEditProduct" onAction="#editProduct" />
+                <Button text="APAGAR DA BASE DE DADOS" fx:id="btnDeleteFromDb" onAction="#deleteProductFromDb" style="-fx-base: #f44336; -fx-text-fill: white;" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

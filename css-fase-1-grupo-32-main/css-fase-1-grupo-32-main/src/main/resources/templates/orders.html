@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Meus Pedidos - TascaEats</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div style="margin-bottom: 20px;">
+        <a href="/web/dashboard">Voltar ao Dashboard</a>
+        <h1>Os Meus Pedidos</h1>
+    </div>
+
+    <div th:if="${error}" class="error" style="color: red;" th:text="${error}"></div>
+    <div th:if="${success}" class="success" style="color: green;" th:text="${success}"></div>
+
+    <div th:if="${orders == null or orders.isEmpty()}">
+        <p>Ainda não realizou nenhum pedido.</p>
+    </div>
+
+    <div th:if="${orders != null and !orders.isEmpty()}">
+        <div th:each="order : ${orders}" style="border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 5px; background-color: #f9f9f9;">
+            <h3>Pedido #<span th:text="${order.id}"></span></h3>
+            <p><strong>Data e Hora:</strong> <span th:text="${order.date}"></span> às <span th:text="${order.hour}"></span></p>
+            <p><strong>Estado:</strong> <span th:text="${order.state}"></span></p>
+            <p><strong>Total:</strong> <span th:text="${#numbers.formatDecimal(order.total, 1, 2)} + ' €'"></span></p>
+
+            <div style="margin-top: 15px;">
+                <form th:if="${order.state.name() == 'CREATED'}" th:action="@{/web/orders/{id}/cancel(id=${order.id})}" method="post">
+                    <button type="submit" onclick="return confirm('Tem a certeza que deseja cancelar este pedido?');" style="background-color: gray; color: white; border: none; padding: 8px 15px; border-radius: 3px; cursor: pointer;">Cancelar Pedido</button>
+                </form>
+                <span th:if="${order.state.name() != 'CREATED'}" style="color: #888; font-size: 0.9em;">Não é possível cancelar este pedido</span>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

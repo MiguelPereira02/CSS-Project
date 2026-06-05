@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>TascaEats</title>
+        <link rel="stylesheet" href="/css/style.css">
+    </head>
+    <body>
+        <div>
+            <h1>TascaEats</h1>
+            <div th:if="${success}" class="message" th:text="${success}"></div>
+            <div th:if="${error}" class="error" th:text="${error}"></div>
+        </div>
+        <form class="loginContainer" th:action="@{/web/user/login}" method="post">
+            <div class ="usernameContainer">
+                <label for="username">Username:</label>
+                <input name="username" type="username" placeholder="Preencha o nome de utilizador"/>
+            </div>
+            <div class = "passwordContainer">
+                <label for="password">Password:</label>
+                <input name="password" id="password" placeholder="Preencha a password" type="password"/>
+            </div>
+            <button type="submit">Iniciar Sessão</button>
+            <a href="/web/user/sigin">Não tem uma conta? Registe-se aqui.</a>
+        </form>
+    </body>
+</html>

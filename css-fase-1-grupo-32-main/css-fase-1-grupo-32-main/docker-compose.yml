@@ -1,0 +1,142 @@
+services:
+  # 1. Base de Dados do Monólito (Mantida com o mesmo nome para não quebrar configurações anteriores)
+  pgserver:
+    image: postgres:15-alpine
+    container_name: pgserver
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    expose:
+      - 5432
+    ports:
+      - "5432:5432"
+    networks:
+      - dbnet
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # 2. Base de Dados do Microserviço de Entregas (Isolada)
+  pgserver-delivery:
+    image: postgres:15-alpine
+    container_name: pgserver-delivery
+    volumes:
+      - postgres-delivery-data:/var/lib/postgresql/data
+    expose:
+      - 5432
+    ports:
+      - "5433:5432" # Mapeada para 5433 no host para evitar conflito com a porta 5432
+    networks:
+      - dbnet
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=tascaeats_delivery
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d tascaeats_delivery"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # 3. Apache Kafka & Zookeeper (Coordenação da Comunicação Assíncrona)
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - dbnet
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:29092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    networks:
+      - dbnet
+
+  # 4. Nginx Reverse Proxy (Único ponto de entrada para REST e gRPC)
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: nginx
+    ports:
+      - "8080:80"       # Mapeia a porta 8080 no host para a porta 80 do Nginx (REST/HTTP)
+      - "9090:9090"     # Mapeia a porta 9090 no host para a porta 9090 do Nginx (gRPC)
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - springbootapp
+    networks:
+      - dbnet
+    restart: unless-stopped
+
+  # 5. Aplicação Monólito (Portas NÃO são expostas diretamente para o host, apenas através do Nginx)
+  springbootapp:
+    image: myapp:latest
+    build:
+      context: .
+    container_name: java_app
+    restart: unless-stopped
+    depends_on:
+      pgserver:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - dbnet
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://pgserver:5432/postgres
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - DELIVERY_SERVICE_BASE_URL=http://delivery-service:8081/delivery/api/couriers
+
+  delivery-service:
+    build:
+      context: ./delivery-service
+      dockerfile: Dockerfile
+    container_name: delivery_service_app
+    restart: unless-stopped
+    depends_on:
+      pgserver-delivery:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - dbnet
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://pgserver-delivery:5432/tascaeats_delivery
+      - SPRING_DATASOURCE_USERNAME=user
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+    ports:
+      - "8081:8081"
+
+volumes:
+  postgres-data:
+  postgres-delivery-data:
+
+networks:
+  dbnet:
+    driver: bridge

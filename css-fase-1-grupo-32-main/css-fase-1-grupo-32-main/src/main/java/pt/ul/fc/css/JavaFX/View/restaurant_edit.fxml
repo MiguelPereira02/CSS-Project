@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="pt.ul.fc.css.JavaFX.Java.Controller.RestaurantEditController" spacing="10" prefWidth="400" alignment="CENTER">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20" />
+    </padding>
+    <children>
+        <Label text="Editar Restaurante" style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+        
+        <GridPane hgap="10" vgap="10">
+            <columnConstraints>
+                <ColumnConstraints halignment="RIGHT" minWidth="80" />
+                <ColumnConstraints hgrow="ALWAYS" />
+            </columnConstraints>
+            <children>
+                <Label text="Nome:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <TextField fx:id="txtName" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                
+                <Label text="NIF:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                <TextField fx:id="txtNif" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                
+                <Label text="Rua:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                <TextField fx:id="txtStreet" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                
+                <Label text="Cidade:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                <TextField fx:id="txtCity" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                
+                <Label text="Cozinha:" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                <ComboBox fx:id="cmbCuisine" GridPane.columnIndex="1" GridPane.rowIndex="4" prefWidth="200" />
+                
+                <Label text="Aberto:" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                <CheckBox fx:id="cbOpen" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+            </children>
+        </GridPane>
+        
+        <Label fx:id="errorLabel" text="" style="-fx-text-fill: red;" wrapText="true" />
+        
+        <HBox spacing="10" alignment="CENTER">
+            <children>
+                <Button text="Cancelar" fx:id="btnCancel" onAction="#cancel" />
+                <Button text="Guardar" fx:id="btnSave" onAction="#save" style="-fx-base: #4CAF50; -fx-text-fill: white;" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

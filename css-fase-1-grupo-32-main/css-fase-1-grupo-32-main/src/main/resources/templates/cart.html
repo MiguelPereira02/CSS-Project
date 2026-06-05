@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Carrinho - TascaEats</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div style="margin-bottom: 20px;">
+        <a href="javascript:history.back()" style="margin-right: 15px;">Voltar Atrás</a>
+        <a href="/web/dashboard">Voltar ao Dashboard</a>
+        <h1>O Seu Carrinho</h1>
+    </div>
+
+    <div th:if="${error}" class="error" style="color: red;" th:text="${error}"></div>
+    <div th:if="${success}" class="success" style="color: green;" th:text="${success}"></div>
+
+    <div th:if="${cartDetails == null or cartDetails.isEmpty()}">
+        <p>O seu carrinho está vazio.</p>
+    </div>
+
+    <div th:if="${cartDetails != null and !cartDetails.isEmpty()}">
+        <div th:each="entry : ${cartDetails}">
+            <h3 th:text="${entry.key.name}">Nome do Restaurante</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Preço (€)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="product : ${entry.value}">
+                        <td th:text="${product.name}">Produto</td>
+                        <td th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <h3>Total: <span th:text="${#numbers.formatDecimal(total, 1, 2)} + ' €'">0.00 €</span></h3>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <a href="/web/order/create">
+                <button type="button">Finalizar Pedido (Checkout)</button>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

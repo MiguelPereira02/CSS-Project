@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<AnchorPane xmlns:fx="http://javafx.com/fxml" fx:controller="pt.ul.fc.css.JavaFX.Java.Controller.LoginController" prefWidth="900" prefHeight="120">
+    <children>
+        <HBox spacing="8" layoutX="10" layoutY="10">
+            <children>
+                <Label text="Nome:" />
+                <TextField fx:id="tfUser" prefWidth="200" />
+                <Label text="Password:" />
+                <PasswordField fx:id="pf" prefWidth="200" />
+                <Button text="Login" fx:id="btnLogin" onAction="#login" />
+                <Button text="Registar" fx:id="btnRegister" onAction="#register" />
+            </children>
+        </HBox>
+        <Label fx:id="status" layoutX="10" layoutY="60" />
+    </children>
+</AnchorPane>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>TascaEats - Meu Perfil</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .profile-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .profile-section {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #da190b;
+        }
+
+        .btn-secondary {
+            background-color: #008CBA;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #007399;
+        }
+
+        .alert {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            border-radius: 5px;
+            width: 300px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="profile-container">
+        <h1>Meu Perfil</h1>
+
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <!-- Navegação -->
+        <div style="margin-bottom: 20px;">
+            <a href="/web/dashboard" class="btn btn-secondary" style="text-decoration: none;">← Voltar ao Dashboard</a>
+            <a href="/web/user/logout" class="btn btn-secondary" style="text-decoration: none; margin-left: 10px;">🚪 Logout</a>
+        </div>
+
+        <!-- Seção de Perfil -->
+        <div class="profile-section">
+            <h2>Informações Pessoais</h2>
+            <form action="/web/profile/update" method="post">
+                <input type="hidden" name="id" th:value="${user.id}" />
+
+                <div class="form-group">
+                    <label for="name">Nome:</label>
+                    <input type="text" id="name" name="name" th:value="${user.name}" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="type">Tipo de Utilizador:</label>
+                    <select id="type" name="type" disabled>
+                        <option th:selected="${user.type == 'CLIENT'}" value="CLIENT">Cliente</option>
+                        <option th:selected="${user.type == 'COURIER'}" value="COURIER">Estafeta</option>
+                        <option th:selected="${user.type == 'ADMIN'}" value="ADMIN">Administrador</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Palavra-passe (deixe em branco para manter):</label>
+                    <input type="password" id="password" name="password" placeholder="Nova palavra-passe" />
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">💾 Guardar Alterações</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Seção de Risco -->
+        <div class="profile-section" style="border-color: #f44336; background-color: #ffebee;">
+            <h2 style="color: #d32f2f;">Zona de Perigo</h2>
+            
+            <div class="form-group">
+                <label>Apagar Conta Permanentemente</label>
+                <p style="color: #666; font-size: 14px;">
+                    Cuidado! Esta ação é irreversível. A sua conta e todos os dados associados serão permanentemente eliminados.
+                </p>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn btn-danger" onclick="showDeleteModal()">🗑️ Apagar Minha Conta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Apagar -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: #d32f2f;">Confirmar Eliminação</h2>
+            <p>Tem a certeza que deseja apagar permanentemente a sua conta?</p>
+            <p style="font-size: 12px; color: #999;">Esta ação não pode ser desfeita.</p>
+            
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancelar</button>
+                <form action="/web/profile/delete" method="post" style="display: inline;">
+                    <input type="hidden" name="id" th:value="${user.id}" />
+                    <button type="submit" class="btn btn-danger">Sim, Apagar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showDeleteModal() {
+            document.getElementById("deleteModal").style.display = "block";
+        }
+
+        function closeDeleteModal() {
+            document.getElementById("deleteModal").style.display = "none";
+        }
+
+        window.onclick = function (event) {
+            const modal = document.getElementById("deleteModal");
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+
+</html>

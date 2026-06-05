@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>TascaEats - Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <h1>Dashboard</h1>
+    <div style="margin-bottom: 20px;">
+        <a href="/web/orders" style="margin-right: 15px;">Os Meus Pedidos</a>
+        <a href="/web/cart">Ver Carrinho</a>
+    </div>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+    <div th:if="${success}" class="message" th:text="${success}"></div>
+    <p th:if="${user}" th:text="'Bem-vindo, ' + ${user.name} + '!'">Bem-vindo, Utilizador!</p>
+
+    <div class="search-section">
+        <h2>Pesquisar Restaurantes</h2>
+        <form action="/web/dashboard" method="get">
+            <div style="display: flex; flex-wrap: wrap; gap: 15px; border: 1px solid #ddd; padding: 15px; border-radius: 8px; background: #fdfdfd;">
+                <div>
+                    <label for="name">Nome:</label><br/>
+                    <input id="name" type="text" name="name" th:value="${name}" placeholder="Nome..." />
+                </div>
+
+                <div>
+                    <label for="city">Cidade:</label><br/>
+                    <input id="city" type="text" name="city" th:value="${city}" placeholder="Cidade..." />
+                </div>
+
+                <div>
+                    <label for="cuisineType">Cozinha:</label><br/>
+                    <select id="cuisineType" name="cuisineType">
+                        <option value="">Todas</option>
+                        <option th:each="type : ${cuisineTypes}" th:value="${type}" th:text="${type}"
+                            th:selected="${cuisineType == type}"></option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Pedidos (Min/Max):</label><br/>
+                    <input type="number" name="minOrders" th:value="${minOrders}" placeholder="Min" style="width: 70px;" min="0" />
+                    <input type="number" name="maxOrders" th:value="${maxOrders}" placeholder="Max" style="width: 70px;" min="0" />
+                </div>
+
+                <div>
+                    <label>Avaliações (Min/Max):</label><br/>
+                    <input type="number" name="minReviews" th:value="${minReviews}" placeholder="Min" style="width: 70px;" min="0" />
+                    <input type="number" name="maxReviews" th:value="${maxReviews}" placeholder="Max" style="width: 70px;" min="0" />
+                </div>
+
+                <div>
+                    <label>Preço Médio (€):</label><br/>
+                    <input type="number" step="0.01" name="minPrice" th:value="${minPrice}" placeholder="Min"
+                        style="width: 70px;" min="0" />
+                    <input type="number" step="0.01" name="maxPrice" th:value="${maxPrice}" placeholder="Max"
+                        style="width: 70px;" min="0" />
+                </div>
+
+                <div>
+                    <label for="isOpen">Estado:</label><br/>
+                    <select id="isOpen" name="isOpen">
+                        <option value="">Todos</option>
+                        <option value="true" th:selected="${isOpen == true}">Aberto</option>
+                        <option value="false" th:selected="${isOpen == false}">Fechado</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; align-items: flex-end; gap: 10px;">
+                    <button type="submit" style="background-color: #333; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer;">Filtrar</button>
+                    <a href="/web/dashboard" style="text-decoration: none; color: #666; font-size: 0.9em; padding-bottom: 5px;">Limpar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div th:if="${searched}">
+        <h2>Resultados da Pesquisa</h2>
+        <table th:if="${restaurants != null and !restaurants.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Cidade</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="restaurant : ${restaurants}"
+                    th:onclick="|location.href='/web/restaurant/' + ${restaurant.id}|" style="cursor: pointer;">
+                    <td th:text="${restaurant.name}">Nome</td>
+                    <td th:text="${restaurant.city}">Cidade</td>
+                    <td th:text="${restaurant.open ? 'Aberto' : 'Fechado'}">Estado</td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:if="${restaurants == null or restaurants.isEmpty()}">Nenhum restaurante encontrado com os filtros aplicados.</p>
+    </div>
+    <div th:unless="${searched}">
+        <p style="margin-top: 30px; color: #666; font-style: italic;">Utilize os filtros acima para pesquisar restaurantes.</p>
+    </div>
+</body>
+
+</html>

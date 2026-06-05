@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="pt.ul.fc.css.JavaFX.Java.Controller.MenuEditorController" spacing="8" prefWidth="900" prefHeight="600">
+    <padding>
+        <Insets top="10" right="10" bottom="10" left="10" />
+    </padding>
+    <children>
+        <Label fx:id="header" text="Menus" />
+        <ListView fx:id="menusList" prefHeight="400" onMouseClicked="#openProducts" />
+        <HBox spacing="8">
+            <children>
+                <Button text="Refresh Menus" fx:id="btnRefresh" onAction="#refresh" />
+                <Button text="Create New Menu" fx:id="btnCreateMenu" onAction="#createMenu" />
+                <Button text="Edit Menu Name" fx:id="btnEditMenuName" onAction="#editMenuName" />
+                <Button text="Switch Selected as Restaurant Menu" fx:id="btnSwitchMenu" onAction="#switchMenu" />
+                <Button text="Remove Selected Menu" fx:id="btnRemoveMenu" onAction="#removeMenu" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

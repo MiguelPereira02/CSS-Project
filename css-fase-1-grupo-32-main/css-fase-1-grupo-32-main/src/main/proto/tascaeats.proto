@@ -1,0 +1,352 @@
+syntax = "proto3";
+
+package tascaeats;
+
+option java_package = "pt.ul.fc.css.tascaeats.grpc";
+option java_multiple_files = true;
+option java_outer_classname = "TascaEatsProto";
+
+service TascaEatsService {
+  rpc Login (LoginRequest) returns (LoginResponse);
+  rpc RegisterUser (RegisterUserRequest) returns (UserResponse);
+  rpc UpdateUser (UpdateUserRequest) returns (UserResponse);
+  rpc DeleteUser (UserIdRequest) returns (Empty);
+  rpc GetAllUsers (Empty) returns (UserListResponse);
+  rpc SearchRestaurants (RestaurantSearchRequest) returns (RestaurantListResponse);
+
+  rpc GetAdminRestaurants (UserIdRequest) returns (RestaurantListResponse);
+  rpc GetAdminRestaurant (RestaurantIdRequest) returns (RestaurantResponse);
+  rpc CreateRestaurant (RestaurantRequest) returns (RestaurantResponse);
+  rpc UpdateRestaurant (RestaurantRequest) returns (RestaurantResponse);
+  rpc DeleteRestaurant (RestaurantIdRequest) returns (Empty);
+  rpc ChangeRestaurantState (RestaurantStateRequest) returns (RestaurantResponse);
+
+  rpc GetMenu (MenuIdRequest) returns (MenuResponse);
+  rpc GetRestaurantMenu (RestaurantIdRequest) returns (MenuResponse);
+  rpc CreateMenu (MenuRequest) returns (MenuResponse);
+  rpc UpdateMenu (MenuRequest) returns (MenuResponse);
+  rpc DeleteMenu (MenuIdRequest) returns (Empty);
+  rpc AttachMenuToRestaurant (AttachMenuRequest) returns (MenuResponse);
+  rpc AddProductToMenu (MenuProductRequest) returns (MenuResponse);
+  rpc RemoveProductFromMenu (MenuProductRequest) returns (MenuResponse);
+  rpc DetachMenuFromRestaurant (AttachMenuRequest) returns (MenuResponse);
+
+  rpc GetProduct (ProductIdRequest) returns (ProductResponse);
+  rpc GetMenuProducts (MenuIdRequest) returns (ProductListResponse);
+  rpc CreateProduct (ProductRequest) returns (ProductResponse);
+  rpc UpdateProduct (ProductRequest) returns (ProductResponse);
+  rpc DeleteProduct (ProductIdRequest) returns (Empty);
+
+  rpc GetOrder (OrderIdRequest) returns (OrderResponse);
+  rpc GetAllClientOrders (ClientOrderRequest) returns (OrderListResponse);
+  rpc GetCourierOrders (UserIdRequest) returns (OrderListResponse);
+  rpc ProcessPayment (PaymentRequest) returns (OrderResponse);
+  rpc UpdateOrderStatus (UpdateOrderStatusRequest) returns (OrderResponse);
+  rpc CancelOrder (OrderIdRequest) returns (OrderResponse);
+
+  rpc GetCourier (UserIdRequest) returns (UserResponse);
+  rpc AssignAdminToRestaurant (AssignAdminRequest) returns (RestaurantResponse);
+  rpc UpdateCourierAvailability (CourierAvailabilityRequest) returns (Empty);
+
+  rpc GetRestaurantSubOrders (RestaurantIdRequest) returns (SubOrderListResponse);
+  rpc UpdateSubOrderStatus (UpdateSubOrderStatusRequest) returns (SubOrderResponse);
+
+  // ─── Statistics ───
+  rpc GetAverageChange(Empty) returns (StatsValueResponse);
+  rpc GetMostRequestedProduct(RestaurantIdRequest) returns (ProductResponse);
+  rpc GetTopCourierForRestaurant(RestaurantIdRequest) returns (UserResponse);
+  rpc GetMostPopularRestaurantInFranchise(RestaurantNameRequest) returns (RestaurantResponse);
+  rpc GetTopClientInInterval(TimeIntervalRequest) returns (UserResponse);
+}
+
+message Empty {}
+
+enum UserType {
+  USER_TYPE_UNSPECIFIED = 0;
+  CLIENT = 1;
+  COURIER = 2;
+  ADMIN = 3;
+}
+
+enum CuisineType {
+  CUISINE_TYPE_UNSPECIFIED = 0;
+  PORTUGUESA = 1;
+  CHINESA = 2;
+  ITALIANA = 3;
+  FRANCESA = 4;
+  JAPONESA = 5;
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  CREATED = 1;
+  PAID = 2;
+  PREPARING = 3;
+  READY = 4;
+  DELIVERING = 5;
+  DELIVERED = 6;
+  CANCELLED = 7;
+}
+
+enum PaymentType {
+  PAYMENT_TYPE_UNSPECIFIED = 0;
+  MBWAY = 1;
+  CASH = 2;
+  CARD = 3;
+}
+
+message LoginRequest {
+  string name = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  int64 id = 1;
+  string name = 2;
+  UserType type = 3;
+  bool authenticated = 4;
+}
+
+message RegisterUserRequest {
+  string name = 1;
+  string password = 2;
+  UserType type = 3;
+}
+
+message UpdateUserRequest {
+  int64 id = 1;
+  optional string name = 2;
+  optional string password = 3;
+}
+
+message UserIdRequest {
+  int64 id = 1;
+}
+
+message UserNameRequest {
+  string name = 1;
+}
+
+message UserTypeRequest {
+  UserType type = 1;
+}
+
+message CourierAvailabilityRequest {
+  int64 courier_id = 1;
+  bool available = 2;
+}
+
+message UserResponse {
+  int64 id = 1;
+  string name = 2;
+  UserType type = 3;
+}
+
+message UserListResponse {
+  repeated UserResponse users = 1;
+}
+
+message RestaurantIdRequest {
+  int64 id = 1;
+}
+
+message RestaurantRequest {
+  int64 id = 1;
+  string name = 2;
+  string nif = 3;
+  string street = 4;
+  string city = 5;
+  optional bool open = 6;
+  optional CuisineType cuisine_type = 7;
+  int64 admin_id = 8;
+}
+
+message AssignAdminRequest {
+  int64 restaurant_id = 1;
+  int64 admin_id = 2;
+}
+
+message RestaurantStateRequest {
+  int64 id = 1;
+  bool open = 2;
+}
+
+message RestaurantSearchRequest {
+  optional string name = 1;
+  optional string city = 2;
+  optional CuisineType cuisine_type = 3;
+  optional bool open = 4;
+  optional int32 min_orders = 5;
+  optional int32 max_orders = 6;
+  optional int32 min_reviews = 7;
+  optional int32 max_reviews = 8;
+  optional double min_average_price = 9;
+  optional double max_average_price = 10;
+  optional int32 min_stars = 11;
+}
+
+message RestaurantResponse {
+  int64 id = 1;
+  string name = 2;
+  string nif = 3;
+  string street = 4;
+  string city = 5;
+  bool open = 6;
+  optional CuisineType cuisine_type = 7;
+  optional int64 menu_id = 8;
+  optional string menu_name = 9;
+  double average_price = 10;
+}
+
+message RestaurantListResponse {
+  repeated RestaurantResponse restaurants = 1;
+}
+
+message MenuIdRequest {
+  int64 id = 1;
+}
+
+message MenuRequest {
+  int64 id = 1;
+  string name = 2;
+  int64 restaurant_id = 3;
+}
+
+message AttachMenuRequest {
+  int64 menu_id = 1;
+  int64 restaurant_id = 2;
+}
+
+message MenuProductRequest {
+  int64 menu_id = 1;
+  int64 product_id = 2;
+}
+
+message MenuResponse {
+  int64 id = 1;
+  string name = 2;
+  int64 restaurant_id = 3;
+}
+
+message MenuListResponse {
+  repeated MenuResponse menus = 1;
+}
+
+message ProductIdRequest {
+  int64 id = 1;
+}
+
+message ProductRequest {
+  int64 id = 1;
+  string name = 2;
+  string description = 3;
+  bool available = 4;
+  string category = 5;
+  double price = 6;
+  int64 menu_id = 7;
+  int64 restaurant_id = 8;
+}
+
+message ProductResponse {
+  int64 id = 1;
+  string name = 2;
+  string description = 3;
+  bool available = 4;
+  string category = 5;
+  double price = 6;
+  int64 menu_id = 7;
+}
+
+message ProductListResponse {
+  repeated ProductResponse products = 1;
+}
+
+message SubOrderIdRequest {
+  int64 id = 1;
+}
+
+message ClientOrderRequest {
+  int64 client_id = 1;
+}
+
+message OrderIdRequest {
+  int64 id = 1;
+}
+
+message OrderRequest {
+  int64 id = 1;
+  string date = 2;
+  string hour = 3;
+  string address_street = 4;
+  string address_city = 5;
+  int64 client_id = 6;
+  repeated int64 sub_order_ids = 7;
+}
+
+message PaymentRequest {
+  int64 order_id = 1;
+  PaymentType type = 2;
+  string detail = 3;
+}
+
+message UpdateOrderStatusRequest {
+  int64 order_id = 1;
+  OrderStatus status = 2;
+}
+
+message AssignCourierRequest {
+  int64 order_id = 1;
+  int64 courier_id = 2;
+}
+
+message OrderResponse {
+  int64 id = 1;
+  string date = 2;
+  string hour = 3;
+  string payment_info = 4;
+  OrderStatus state = 5;
+  string address_street = 6;
+  string address_city = 7;
+  double total = 8;
+}
+
+message OrderListResponse {
+  repeated OrderResponse orders = 1;
+}
+
+message SubOrderResponse {
+  int64 id = 1;
+  int64 order_id = 2;
+  string restaurant_name = 3;
+  double price = 4;
+  OrderStatus status = 5;
+  string client_name = 6;
+}
+
+message SubOrderListResponse {
+  repeated SubOrderResponse sub_orders = 1;
+}
+
+message UpdateSubOrderStatusRequest {
+  int64 sub_order_id = 1;
+  OrderStatus status = 2;
+}
+
+message DeliveryResponse {
+  int64 id = 1;
+  int64 courier_id = 2;
+  int64 order_id = 3;
+}
+
+message StatsValueResponse {
+  double value = 1;
+}
+
+message RestaurantNameRequest {
+  string name = 1;
+}
+
+message TimeIntervalRequest {
+  string start_date = 1;
+  string end_date = 2;
+}

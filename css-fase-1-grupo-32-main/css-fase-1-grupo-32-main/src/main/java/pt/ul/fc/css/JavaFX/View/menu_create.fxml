@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="pt.ul.fc.css.JavaFX.Java.Controller.MenuCreateController" spacing="10" prefWidth="400" alignment="CENTER">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20" />
+    </padding>
+    <children>
+        <Label text="Criar Novo Menu" style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+        
+        <GridPane hgap="10" vgap="10">
+            <columnConstraints>
+                <ColumnConstraints halignment="RIGHT" minWidth="80" />
+                <ColumnConstraints hgrow="ALWAYS" />
+            </columnConstraints>
+            <children>
+                <Label text="Nome do Menu:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <TextField fx:id="txtMenuName" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+            </children>
+        </GridPane>
+        
+        <Label fx:id="errorLabel" text="" style="-fx-text-fill: red;" wrapText="true" />
+        
+        <HBox spacing="10" alignment="CENTER">
+            <children>
+                <Button text="Cancelar" fx:id="btnCancel" onAction="#cancel" />
+                <Button text="Criar" fx:id="btnCreate" onAction="#create" style="-fx-base: #4CAF50; -fx-text-fill: white;" />
+            </children>
+        </HBox>
+    </children>
+</VBox>
